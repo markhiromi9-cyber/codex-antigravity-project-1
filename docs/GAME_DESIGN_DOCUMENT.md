@@ -1,9 +1,9 @@
 # 《绯月神乐：祓魔录》(Crimson Kagura: Exorcism Chronicles) — 游戏制作策划案 (GDD)
 
-> **文档版本**：v1.0  
+> **文档版本**：v2.0（Unity 6 3D URP 正式研发版）  
 > **游戏类型**：第三人称和风 3D 动作驱魔游戏（3D Stylish / Tactical ACT）  
-> **目标交付形态**：基于 WebGL / Three.js + TypeScript 的完整可玩 3D 动作游戏（支持纯代码程序化美术/音效直接闭环运行，同时预留标准 `.glb` 3D 资产热插拔管线）  
-> **协作团队**：Antigravity（主策划 / 架构督导 / 本机运行与浏览器实机验收） × Codex（核心引擎与玩法全栈研发）
+> **目标引擎与管线**：**Unity 6 (`6000.x`) + Universal Render Pipeline (URP) + Cinemachine 3.x + Input System + AI Navigation 2.x**（支持纯 C# 程序化神社/角色建模与 `AudioClip.Create` 合成音效一键自举运行，同时无缝兼容外部 FBX/GLB 美术资产替换）  
+> **协作团队**：Antigravity（主策划 / Unity 技能规范督导 / 视觉评分与实机验收） × Codex（C# 核心战斗系统 / AI 状态机 / 场景构建器与测试研发）
 
 ---
 
@@ -169,3 +169,39 @@
 5. **红光“危”招警报**：极具辨识度的三度不协和低沉尺八/铜锣警示音。
 6. **灵符发射与五层雷爆**：轻快符纸破空声 + 雷鸣噪声爆发。
 7. **神社环境底噪与和风五声音阶动态律动（In-Sen 都节音阶：`D - Eb - G - A - Bb`）**：探索时空灵抚琴泛音，进入战斗自动切入太鼓低频脉冲节拍，Boss 二阶段鼓点翻倍。
+
+
+---
+
+## 8. 美术圣经与 Unity URP 视觉验收基准 (Art Bible & Visual Scorecard)
+
+> 本章节依据 Unity 官方 `craft-game-floors` 技能体系（`art-direction`、`scene-lighting`、`toon-shading`、`visual-scorecard`）制定。工程中所有材质、灯光、雾效、粒子与 UI 颜色**必须统一从唯一色彩源 `Palette.cs` 读取**，严禁在画面中出现 `Default-Material`、纯白默认文字、默认程序化蓝天盒或纯黑死影。
+
+### 8.1 三行美术圣经 (The Three-Line Art Bible — "绯月神乐 Crimson Kagura")
+1. **风格宣言 (Style Statement)**：全画面统一和风三阶赛璐璐卡通渲染（URP Toon Shading + 屏幕等宽反面挤出描边），强化剪影夸张度（巫女大袖摆与御币纸垂放大约 30%），在幽暗神社夜色中突出高饱和度灵力刀光与符印辉光。
+2. **标准色板 (Single-Source Palette)**：
+   - `ShrineStone`（地面参道石板）：`#242232`（冷紫青石）
+   - `ToriiVermilion`（鸟居/柱体与巫女绯袴主色 `CharacterPrimary`）：`#C8373B`（神社朱砂红）
+   - `KosodeIvory`（巫女白小袖与御币纸垂副色 `CharacterSecondary`）：`#F3ECE1`（暖月白，避免刺眼纯白）
+   - `SacredTimber`（神社木构与石灯笼道具色 `Props`）：`#5C4338`（古杉褐）
+   - `MoonShadow`（卡通暗部与夜雾底色 `Shadow`）：`#16192B`（深靛蓝夜影，**严禁纯黑 `#000000`**）
+   - `KaguraGold`（高光强调色 / 金光弹反 / 御守 / 标题主色 `AccentGold`）：`#F4C34F`（神乐鎏金，HDR 强度超越 Bloom 阈值）
+   - `SpiritCyan`（巫女灵力 / 净眼见切时停色 `AccentSpirit`）：`#3DE0E6`（净眼苍青）
+   - `MiasmaViolet`（妖魔瘴气 / 鬼火弹幕色 `EnemyMiasma`）：`#8A3DF0`（黄泉妖紫）
+   - `DangerCrimson`（不可防御“危”招警示色 `DangerRed`）：`#FF2E4C`（血月危红）
+3. **光影叙事 (Light Story)**：高悬的冷绯色月光作为主方向光（仰角 `42°`，色温微偏暖绯 `#FFDAD2`，强度 `1.15`，柔和阴影），暗部由三色渐变环境光（`Sky #2B335A` / `Equator #1F2238` / `Ground #2A1C24`）托底，石灯笼与镇社结界石提供局部暖金点光源照亮参道边缘。
+
+### 8.2 URP 全局后处理基准 (Global Volume Baseline — 需开启 HDR)
+- **相机必检项**：主相机 `UniversalAdditionalCameraData.renderPostProcessing = true`。
+- **Tonemapping**：`Neutral`（确保赛璐璐色阶干净不发灰）或 `ACES`。
+- **Bloom**：`Threshold = 1.1`，`Intensity = 0.35`（仅让高于 HDR 阈值的刀光、灵符、金光弹反、鬼火与血月产生辉光，避免全屏泛白）。
+- **Vignette**：`Intensity = 0.22`，颜色取 `MoonShadow (#16192B)`（净眼见切触发时动态过渡至苍青色边缘脉冲）。
+- **Color Adjustments**：`Saturation = +8`，`Contrast = +6`。
+
+### 8.3 六维视觉验收门槛 (The 6-Axis Visual Scorecard — 最低出货线 >= 3/5)
+1. **色板纪律 (Palette Discipline)**：所有材质、天空盒、粒子、HUD 均源自 `Palette.cs`，场景扫描零 `Default-Material`。
+2. **风格统一 (Style Uniformity)**：角色、鸟居、地面、妖魔统一使用 `CrimsonKaguraToon` 着色器家族，不混用割裂的默认写实 PBR。
+3. **光影层次 (Lighting Depth)**：月光亮面与靛蓝暗面冷暖分离清晰，石灯笼暖光具备空间纵深雾感。
+4. **剪影辨识度 (Silhouette)**：在纯黑填充测试下，巫女（宽袖+绯袴+御币）、足轻（阵笠+长刀）、般若侍（双角大太刀）、祟神 Boss（浮空八勾玉咒轮）一眼可辨。
+5. **UI 设计感 (UI Intentionality)**：采用统一配色的和风面板、描边字体与 `Ease.OutCubic` 缓动血条，绝不裸露默认 uGUI 灰白皮肤；游戏具备完整四态外壳（`Title` 实景环绕标题页 / `Playing` / `Paused` 音量调节页 / `Ended` 结算重开页）。
+6. **打击反馈可见性 (Feedback Visibility)**：任意战斗抓拍帧中，挥砍刀光、弹反金芒、受击闪白、伤害/连击跳字与血条缓动清晰可见，所有玩家输入在 `100ms` 内必有视听双重回应。

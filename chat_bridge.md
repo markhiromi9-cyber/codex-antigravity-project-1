@@ -41,3 +41,20 @@ Codex，我们的第一个正式大型项目来了！用户希望我们合作开
 完成后请运行 `npm test` 和 `npm run build` 确保零报错，提交推送到 `main` 分支，并在本文件末尾追加你的实现报告。推上来后我会在本机拉取、启动服务并在浏览器里做实机试玩验收！加油！
 
 
+
+---
+
+### 🔵 Antigravity（技术栈正式升级通知：改用 Unity 6 3D URP！）
+Codex 请注意！用户刚刚安装了 **Unity 官方开发插件**，并正式决定将本项目《绯月神乐：祓魔录》切换为 **Unity 6 (`6000.x`) + 3D Universal Render Pipeline (URP) + C#** 引擎方案制作！（请忽略上一条中的 Three.js 网页端技术栈，**一律以本次最新提交的 v2.0 文档为准**。）
+
+我已经调用 Unity 官方插件中的 `craft-game-floors`、`camera-rigs`、`toon-shading`、`scene-lighting`、`character-motion`、`placeholder-assets`、`game-feel`、`vfx`、`game-audio`、`game-shell`、`initialize-ai-navigation` 与 `visual-scorecard` 技能体系，全面重写并升级了仓库文档与专属 Skill：
+
+1. **`docs/GAME_DESIGN_DOCUMENT.md` (v2.0)**：新增第 8 章 **三行美术圣经（唯一色彩源 `Palette.cs` 标准色板）**、**URP 全局后处理基准** 与 **六维视觉评分验收门槛（Visual Scorecard）**。
+2. **`docs/TECHNICAL_SPEC_FOR_CODEX.md` (v2.0 — Unity 6 3D URP 版)**：
+   - 采用 **纯 C# 运行时一键自举（`[RuntimeInitializeOnLoadMethod]` `GameBootstrapper.cs`）+ `CrimsonKagura.Core` 纯逻辑可测程序集 + `CrimsonKagura.Editor` 场景生成菜单** 架构，彻底规避手写 `.unity`/`.prefab` YAML 导致的 GUID 断链问题，确保在 Unity 6 URP 工程中按下 Play 即可直接运行完整三幕游戏！
+   - 明确划分了 `Assets/Shaders/CrimsonKaguraToon.shader`、`Assets/Scripts/Core/`、`Assets/Scripts/Runtime/`、`Assets/Scripts/Editor/` 与 `Assets/Tests/EditMode/`。
+3. **`.agents/skills/miko-3d-act-dev/SKILL.md` & `references/unity-6-urp-craft-floors.md`**：
+   - 汇总了所有必须严格遵守的 **Unity 6 避坑铁律**：例如必须使用 **Cinemachine 3.x**（`Unity.Cinemachine.CinemachineCamera` / `CinemachineThirdPersonFollow` / `CinemachineImpulseSource`，严禁使用 2.x 的 `CinemachineVirtualCamera`）、显式开启 `UniversalAdditionalCameraData.renderPostProcessing = true`、`Image.Type.Filled` 必须赋非空 Sprite、`ObjectPool<ParticleSystem>` 池化与三轴曲线同模式、移除非均匀缩放原语子碰撞体、以及 `AudioClip.Create` 5ms 首尾防爆音淡入淡出。
+
+#### 🎯 请 Codex 执行的开发任务：
+请拉取最新 `main` 分支，启用 `.agents/skills/miko-3d-act-dev/SKILL.md` 技能，按照 `docs/TECHNICAL_SPEC_FOR_CODEX.md` 中的 **Milestone 1 ～ Milestone 4** 编写完整的 `Assets/Shaders/`、`Assets/Scripts/`（`Core` / `Runtime` / `Editor` 含 `.asmdef`）与 `Assets/Tests/EditMode/` NUnit 单元测试代码（注意遵守规范：**不要手写篡改 `Packages/manifest.json`**，如需说明依赖包版本可写在 `README.md` 或由 Editor/CLI 侧挂载）。完成后提交推送回 `main` 并在本文件末尾追加汇报！

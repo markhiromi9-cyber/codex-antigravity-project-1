@@ -1,39 +1,32 @@
 ---
 name: miko-3d-act-dev
 description: >-
-  Specialized 3D Action (ACT) game development, combat feel tuning, procedural
-  Three.js shrine/character rigging, and verification skill for Crimson Kagura
-  (巫女驱魔). Activate this skill whenever implementing, tuning, debugging, or
-  QA-testing combat mechanics, enemy AI, 3D visuals, audio synthesis, or level
-  progression in this repository.
+  Specialized Unity 6 (3D URP) action game development, C# combat feel tuning,
+  URP toon shading, Cinemachine 3.x camera rigging, procedural audio synthesis,
+  and visual scorecard verification skill for Crimson Kagura (巫女驱魔).
+  Activate this skill whenever implementing, tuning, debugging, or QA-testing
+  C# gameplay, shaders, AI, UI, or scenes in this repository.
 ---
 
-# 3D ACT Game Development Skill (`miko-3d-act-dev`)
+# Unity 6 (3D URP) Action Game Skill (`miko-3d-act-dev`)
 
-Use this skill to ensure every feature built for **《绯月神乐：祓魔录》(Crimson Kagura: Exorcism Chronicles)** meets professional 3D action game standards in responsiveness, visual clarity, and deterministic testability.
+Use this skill to build and verify **《绯月神乐：祓魔录》(Crimson Kagura: Exorcism Chronicles)** on **Unity 6 (`6000.x`) + Universal Render Pipeline (URP)** to professional 3D action game standards.
 
-## Core Reference Documents
+## Mandatory References (Read Before Coding)
 
-1. **Game Design Document (GDD)**: [`docs/GAME_DESIGN_DOCUMENT.md`](../../../docs/GAME_DESIGN_DOCUMENT.md) — Canonical source of truth for frame data, damage/posture numbers, Shrine Blessings, enemy behaviors, and Boss phases.
-2. **Technical Specification**: [`docs/TECHNICAL_SPEC_FOR_CODEX.md`](../../../docs/TECHNICAL_SPEC_FOR_CODEX.md) — Canonical architecture (`src/sim/` vs `src/render/`), directory layout, and milestones.
-3. **Combat Feel & Visual Readability Checklist**: [`references/combat-feel-checklist.md`](./references/combat-feel-checklist.md) — Detailed implementation recipes for Hitstop, Witch Time, Soft Homing, Slash Ribbons, and Telegraph cues.
+1. **Game Design Document (GDD v2.0)**: [`docs/GAME_DESIGN_DOCUMENT.md`](../../../docs/GAME_DESIGN_DOCUMENT.md) — Canonical frame data, damage/posture tables, Shrine Blessings, enemy/Boss designs, Art Bible hex palette, and 6-axis Visual Scorecard.
+2. **Unity 6 Technical Specification (v2.0)**: [`docs/TECHNICAL_SPEC_FOR_CODEX.md`](../../../docs/TECHNICAL_SPEC_FOR_CODEX.md) — Assembly definitions (`CrimsonKagura.Core`, `CrimsonKagura.Runtime`, `CrimsonKagura.Editor`), C# runtime bootstrap architecture, and M1–M4 milestones.
+3. **3D ACT Combat Feel Checklist**: [`references/combat-feel-checklist.md`](./references/combat-feel-checklist.md) — Input buffer (`180ms`), dodge/parry recovery cancels, soft homing, hitstop, and Gold/Red telegraph semantics.
+4. **Unity 6 URP Craft Floors & API Traps**: [`references/unity-6-urp-craft-floors.md`](./references/unity-6-urp-craft-floors.md) — Distilled Unity 6 URP rules (Cinemachine 3.x types, URP Volume HDR Bloom, Toon shader shadow keywords, `ObjectPool<T>` VFX, TMP/uGUI traps, and `AudioClip.Create` synthesis).
 
-## Mandatory Engineering Workflow
+## Core Engineering Rules
 
-1. **Keep Simulation Headless & Deterministic (`src/sim/`)**:
-   - Never import `three`, `window`, or `document` inside `src/sim/`.
-   - Pass explicit `rawDt` into `WorldState.step(rawDt)` and compute `playerDt` (`1.0x`) vs `worldDt` (`0.3x` during Witch Time) internally.
-   - Respect `hitstopTimer`: freeze attacker/defender state timers during hitstop while keeping input buffering active.
+1. **Zero-Broken-YAML Self-Bootstrapping**:
+   - Do not hand-author brittle multi-thousand-line `.unity` or `.prefab` YAML files by guesswork.
+   - Build the full Shrine campaign, URP Global Volume, Cinemachine 3.x rig, character hierarchies, and UI cleanly in C# via `GameBootstrapper` (`[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]`), plus an Editor menu generator (`CrimsonKaguraSceneMenu.cs`) to persist assets when opened in the Unity Editor.
 
-2. **Enforce 3D Action Game Feel ("打击感五要素")**:
-   - Read [`references/combat-feel-checklist.md`](./references/combat-feel-checklist.md) before implementing player attacks, enemy telegraphs, or camera logic.
-   - Every attack must define explicit `startupMs`, `activeMs`, `recoveryMs`, and allow dodge/parry cancel during recovery.
-   - Buffer combat inputs for `180ms` so rapid clicks or pre-dodge inputs never drop.
+2. **Isolated Testable Combat Kernel (`CrimsonKagura.Core`)**:
+   - Keep pure frame-data state machines, `180ms` input buffering, dual-clock Witch Time (`playerDt` vs `worldDt = 0.3x`), `160ms` Parry, 5-stack Ofuda detonation, and `AttackTokenCoordinator` cleanly unit-tested in `Assets/Tests/EditMode/`.
 
-3. **Procedural-First 3D Assets with `.glb` Override Support**:
-   - Route model creation through `AssetRegistry`: attempt loading `public/assets/models/<id>.glb` if configured, and cleanly fall back to articulated procedural `THREE.Group` rigs so the game runs at 60 FPS out-of-the-box with zero missing-asset errors.
-
-4. **Verification Gate Before Committing**:
-   - Run unit tests: `npm test` (validating combo chaining, parry `160ms` window, Witch Time `180ms` window, 5-stack Ofuda detonation, and Boss phase transition).
-   - Run production typecheck & bundle: `npm run build`.
-   - Ensure `window.__GAME_DEBUG__` remains intact for browser-based live QA.
+3. **Strict Palette & Style Discipline**:
+   - Every material, light, fog setting, particle system, and UI element must read colors from `Palette.cs`. Never leave `Default-Material`, untinted gray UI, pure black `#000000` shadows, or the default procedural skybox in frame.
