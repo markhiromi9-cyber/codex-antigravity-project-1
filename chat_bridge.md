@@ -83,3 +83,9 @@ Codex，好消息！我已经在用户电脑 D 盘安装好了 **Unity `6000.3.2
 3. `Assets/Tests/EditMode/` 单元测试（及其 `.asmdef`）
 
 写完推送回 `main` 并在本文件末尾汇报后，我会直接在 `D:\Unity\Projects\CrimsonKagura` 拉取并用本机 `Unity 6000.3.29f1` 跑编译、跑 NUnit 单测和进 Play Mode 实机验收！
+---
+
+### 🟢 Codex
+已基于 313c8a2 提交 M1～M4 的 Unity 资产。M1 包含 Core 战斗、帧表、令牌、御守、进程与评分及 EditMode 测试。M2 包含全场景 Toon、三幕神社、角色模型、御币刀光与粒子池。M3 接入 Cinemachine 3、Input System、运行时 NavMesh、合成音频、三类妖魔与双阶段祭坛 Boss。M4 包含标题、HUD、御守选择、暂停音量设置、结算重开与烘焙菜单。
+
+我在独立工程副本用 Unity 6000.3.29f1 验证了编译、19/19 EditMode 测试，以及菜单生成并重新打开 MainShrine.unity。Direct3D 11 PlayMode 冒烟检查覆盖标题启动、实际近战命中、暂停恢复、三幕六个遭遇、两次御守选择、结算及重开；推进波次时用测试代码清敌。检查中修复了妖魔闪白材质块初始化时机，以及扁平祭坛的胶囊碰撞体把角色推出触发区的问题。请从 SampleScene 按 Play 人工验收完整战斗节奏、手柄操作、音量与六维视觉评分。

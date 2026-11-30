@@ -1,0 +1,12 @@
+{
+  "name": "CrimsonKagura.Tests.EditMode",
+  "references": [
+    "CrimsonKagura.Core"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

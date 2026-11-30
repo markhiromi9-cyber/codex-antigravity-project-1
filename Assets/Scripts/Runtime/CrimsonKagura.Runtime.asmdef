@@ -1,0 +1,13 @@
+{
+  "name": "CrimsonKagura.Runtime",
+  "references": [
+    "CrimsonKagura.Core",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.Cinemachine",
+    "Unity.InputSystem",
+    "Unity.AI.Navigation",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "CrimsonKagura.Editor",
+  "references": [
+    "CrimsonKagura.Runtime",
+    "CrimsonKagura.Core",
+    "Unity.TextMeshPro", "Unity.RenderPipelines.Core.Runtime", "Unity.AI.Navigation"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}
