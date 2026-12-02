@@ -7,13 +7,18 @@ namespace CrimsonKagura
     public sealed class CharacterModel
     {
         static readonly Dictionary<string, CharacterModel> library = new Dictionary<string, CharacterModel>();
-        static Material pigment, facePaint;
+        static Material facePaint, starSilk;
+        bool isStarMaiden;
+        Yokai species;
+        readonly Material[] lacquers = new Material[5];
         readonly Dictionary<string, Mesh> pieces = new Dictionary<string, Mesh>();
 
         public static CharacterModel Load(string name)
         {
             if (library.TryGetValue(name, out var model)) return model;
-            model = new CharacterModel();
+            model = new CharacterModel { isStarMaiden = name == "StarMaiden" };
+            if (!model.isStarMaiden)
+                model.species = (Yokai)System.Enum.Parse(typeof(Yokai), name);
             var asset = Resources.Load<GameObject>("Characters/" + name);
             foreach (var part in asset.GetComponentsInChildren<MeshFilter>(true))
                 model.pieces.Add(part.name, part.sharedMesh);
@@ -23,24 +28,44 @@ namespace CrimsonKagura
 
         public Transform Attach(Transform pivot, string name, Vector3 position)
         {
-            if (!pigment)
-            {
-                pigment = new Material(Resources.Load<Material>("ToonPigment")) { name = "Painted silk and lacquer" };
-                pigment.SetFloat("_Painted", 1);
-                pigment.SetFloat("_OutlineWidth", .58f);
-                pigment.SetColor("_ShadowTint", Palette.MoonShadow);
-                pigment.SetColor("_OutlineColor", Palette.MoonShadow);
-            }
             var joint = MaterialLibrary.Group(pivot, name, position);
             joint.gameObject.AddComponent<MeshFilter>().sharedMesh = pieces[name];
-            if (name == "Face" && !facePaint)
+            if (isStarMaiden && !starSilk)
             {
-                facePaint = new Material(pigment) { name = "Shrine maiden face" };
+                var shader = Resources.Load<Shader>("Characters/StarSilk");
+                starSilk = new Material(shader) { name = "Midnight silk, embroidery and hair" };
+                starSilk.SetTexture("_Pattern", Resources.Load<Texture2D>("Characters/StarPattern"));
+            }
+            if (isStarMaiden && name == "Face" && !facePaint)
+            {
+                facePaint = new Material(starSilk) { name = "Star maiden portrait" };
                 facePaint.SetTexture("_FaceMap", Resources.Load<Texture2D>("Characters/MaidenFace"));
                 facePaint.SetFloat("_FacePaint", 1);
             }
-            joint.gameObject.AddComponent<MeshRenderer>().sharedMaterial = name == "Face" ? facePaint : pigment;
+            var renderer = joint.gameObject.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = name == "Face" ? facePaint : isStarMaiden ? starSilk : EnemyPigment(name);
             return joint;
+        }
+
+        Material EnemyPigment(string meshName)
+        {
+            int piece = meshName switch
+            {
+                "Mantling" => 1,
+                "ShinL" or "ShinR" => 2,
+                "Sword" => 3,
+                "Charms" => 4,
+                _ => 0
+            };
+            if (lacquers[piece]) return lacquers[piece];
+            var lacquer = new Material(Resources.Load<Shader>("Characters/YokaiLacquer"))
+            {
+                name = species + " " + meshName + " painted lacquer"
+            };
+            lacquer.SetFloat("_Kind", (int)species);
+            lacquer.SetFloat("_Part", piece);
+            lacquer.SetTexture("_Ink", Resources.Load<Texture2D>("Characters/YokaiInk"));
+            return lacquers[piece] = lacquer;
         }
     }
 }

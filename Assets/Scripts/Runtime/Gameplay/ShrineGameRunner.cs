@@ -57,7 +57,12 @@ namespace CrimsonKagura
         public void Begin(){ResetRun(); Change(Shell.Playing);}
         public void Change(Shell state)
         {
-            if(state==Shell.Title){if(State!=Shell.Title)ResetRun();Director.Yaw=168;}
+            if(state==Shell.Title)
+            {
+                if(State!=Shell.Title)ResetRun();
+                Teleport(new Vector3(0,.05f,16));
+            }
+            rig.Showcase = state == Shell.Title;
             State=state; bool active=state==Shell.Playing && Choices==null;
             Cursor.lockState=active?CursorLockMode.Locked:CursorLockMode.None; Cursor.visible=!active; held=-1;
             ui.Refresh();
@@ -100,7 +105,13 @@ namespace CrimsonKagura
             echoes.Tick(raw,Sim.Witch>0 && velocity.sqrMagnitude>1);
             if(dt>0) trail.Sample(rig.Hand.position,rig.Tip.position,Sim.Action==Move.Light && Sim.Active);
             rites.Vision(raw,Sim.Witch>0); rites.Tick(Sim.WorldDt); TickFoes(Sim.WorldDt,raw); TickShots(dt,Sim.WorldDt);
-            if((petals-=dt)<=0){petals=Sim.Witch>0?.09f:.65f;vfx.Burst(Hero.position+(Sim.Witch>0?Vector3.up:Vector3.up*3+Hero.forward*3),Sim.Witch>0?Palette.SpiritCyan:boss && boss.Brain.Enraged?Palette.KaguraGold:Palette.KosodeIvory,4);}
+            if((petals-=dt)<=0)
+            {
+                petals=Sim.Witch>0?.09f:.65f;
+                if(Sim.Witch>0)vfx.Burst(Hero.position+Vector3.up,Palette.SpiritCyan,4);
+                else vfx.ScatterPetals(Hero.position+Vector3.up*3+Hero.forward*3,
+                    boss && boss.Brain.Enraged?Palette.KaguraGold:Palette.KosodeIvory,4);
+            }
             if(Sim.Hp<=0){Change(Shell.Ended);return;}
             Campaign();
         }

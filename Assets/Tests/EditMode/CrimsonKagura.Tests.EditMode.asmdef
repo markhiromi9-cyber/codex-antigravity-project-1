@@ -1,7 +1,8 @@
 {
   "name": "CrimsonKagura.Tests.EditMode",
   "references": [
-    "CrimsonKagura.Core"
+    "CrimsonKagura.Core",
+    "CrimsonKagura.Runtime"
   ],
   "includePlatforms": [
     "Editor"

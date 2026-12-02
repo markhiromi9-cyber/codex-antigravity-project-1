@@ -8,7 +8,7 @@ namespace CrimsonKagura
     {
         public Camera Output;
         public float Yaw;
-        float pitch=12, trauma;
+        float pitch=12, trauma, titleTime;
         Transform pivot;
         CinemachineCamera rig;
         CinemachineThirdPersonFollow arm;
@@ -22,7 +22,10 @@ namespace CrimsonKagura
                 Output=go.AddComponent<Camera>(); go.AddComponent<AudioListener>();
             }
             Output.allowHDR=true; Output.clearFlags=CameraClearFlags.Skybox; Output.backgroundColor=Palette.Sky;
-            Output.GetUniversalAdditionalCameraData().renderPostProcessing=true;
+            var pipeline=Output.GetUniversalAdditionalCameraData();
+            pipeline.renderPostProcessing=true;
+            pipeline.antialiasing=AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            pipeline.antialiasingQuality=AntialiasingQuality.High;
             if(!Output.GetComponent<CinemachineBrain>()) Output.gameObject.AddComponent<CinemachineBrain>();
             pivot=MaterialLibrary.Group(transform,"Shoulder pivot",Vector3.zero);
             var cameraObject=MaterialLibrary.Group(transform,"Kagura camera",Vector3.zero).gameObject;
@@ -34,7 +37,17 @@ namespace CrimsonKagura
         }
         public void Frame(Vector3 player,Transform target,Vector2 look,bool title,float dt)
         {
-            Yaw+=title?dt*12:look.x; pitch=Mathf.Clamp(pitch-look.y,-12,55);
+            if(title)
+            {
+                titleTime+=dt;
+                Yaw=177+Mathf.Sin(titleTime*.22f)*13;
+            }
+            else
+            {
+                titleTime=0;
+                Yaw+=look.x;
+                pitch=Mathf.Clamp(pitch-look.y,-12,55);
+            }
             var aim=player+Vector3.up*(title?1.08f:1.45f);
             var shoulder=title?new Vector3(-.96f,0,0):target?new Vector3(1.02f,.94f,0):new Vector3(.58f,.24f,0);
             arm.ShoulderOffset=Vector3.Lerp(arm.ShoulderOffset,shoulder,1-Mathf.Exp(-dt*12));
@@ -49,7 +62,7 @@ namespace CrimsonKagura
             if(Physics.SphereCast(pivot.TransformPoint(arm.ShoulderOffset),.22f,-pivot.forward,out var hit,distance,1,QueryTriggerInteraction.Ignore))
                 distance=Mathf.Max(.5f,hit.distance-.1f);
             arm.CameraDistance=Mathf.Lerp(arm.CameraDistance,distance,1-Mathf.Exp(-dt*18));
-            trauma=Mathf.Max(0,trauma-dt*2); rig.Lens.FieldOfView=56+trauma*8;
+            trauma=Mathf.Max(0,trauma-dt*2); rig.Lens.FieldOfView=title?42:56+trauma*8;
         }
         public void Shake(float power){ trauma=Mathf.Max(trauma,power); impulse.GenerateImpulseWithForce(power*.22f); }
     }

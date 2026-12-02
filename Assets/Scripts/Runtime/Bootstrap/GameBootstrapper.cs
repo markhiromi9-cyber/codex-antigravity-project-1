@@ -18,10 +18,14 @@ namespace CrimsonKagura
         public static GameObject BuildShrine()
         {
             var root=new GameObject("Crimson Kagura Shrine"); ShrineEnvironmentBuilder.Build(root.transform);
+            var moon=root.transform.Find("Shrine grounds/Crimson moon").GetComponent<Renderer>();
+            moon.sharedMaterial=new Material(Resources.Load<Shader>("KaguraMoon")) { name="Moon glaze" };
+            moon.shadowCastingMode=ShadowCastingMode.Off;
             var sky=new Material(Resources.Load<Shader>("ShrineDusk"));
+            sky.SetTexture("_Panorama",Resources.Load<Texture2D>("KaguraHighlands"));
             sky.SetColor("_Zenith",Palette.Sky); sky.SetColor("_Horizon",Palette.Equator); sky.SetColor("_Nadir",Palette.Ground);
             RenderSettings.skybox=sky; RenderSettings.fog=true; RenderSettings.fogMode=FogMode.ExponentialSquared;
-            RenderSettings.fogDensity=.009f; RenderSettings.fogColor=Palette.Equator;
+            RenderSettings.fogDensity=.007f; RenderSettings.fogColor=Palette.MountainMist;
             RenderSettings.ambientMode=AmbientMode.Trilight; RenderSettings.ambientSkyColor=Palette.Sky;
             RenderSettings.ambientEquatorColor=Palette.Equator; RenderSettings.ambientGroundColor=Palette.Ground;
             var key=RenderSettings.sun;

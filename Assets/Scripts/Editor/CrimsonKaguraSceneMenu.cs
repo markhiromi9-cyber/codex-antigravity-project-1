@@ -1,4 +1,5 @@
 using System.IO;
+using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -20,16 +21,21 @@ namespace CrimsonKagura
             var shrine=GameBootstrapper.BuildShrine();
             const string folder="Assets/Scenes/ShrineAssets";
             Directory.CreateDirectory(folder);AssetDatabase.Refresh();
-            foreach(var r in shrine.GetComponentsInChildren<Renderer>())
+            var assets=new Dictionary<Object,Object>();
+            var filenames=new HashSet<string>();
+            foreach(var renderer in shrine.GetComponentsInChildren<Renderer>())
             {
-                var m=r.sharedMaterial;
-                if(AssetDatabase.Contains(m))continue;
-                var path=folder+"/"+m.name+"-"+m.GetColor("_EmissionColor").maxColorComponent.ToString("F2",System.Globalization.CultureInfo.InvariantCulture)+".mat";
-                var saved=AssetDatabase.LoadAssetAtPath<Material>(path);
-                if(saved)r.sharedMaterial=saved;else AssetDatabase.CreateAsset(m,path);
+                var materials=renderer.sharedMaterials;
+                for(int i=0;i<materials.Length;i++)
+                    materials[i]=Persist(materials[i],folder,".mat",assets,filenames);
+                renderer.sharedMaterials=materials;
             }
+            foreach(var filter in shrine.GetComponentsInChildren<MeshFilter>())
+                filter.sharedMesh=Persist(filter.sharedMesh,folder,".asset",assets,filenames);
+            foreach(var collider in shrine.GetComponentsInChildren<MeshCollider>())
+                collider.sharedMesh=Persist(collider.sharedMesh,folder,".asset",assets,filenames);
             var sky=AssetDatabase.LoadAssetAtPath<Material>(folder+"/Dusk.mat");
-            if(sky)RenderSettings.skybox=sky;
+            if(sky){EditorUtility.CopySerialized(RenderSettings.skybox,sky);RenderSettings.skybox=sky;}
             else AssetDatabase.CreateAsset(RenderSettings.skybox,folder+"/Dusk.mat");
             var vol=shrine.GetComponentInChildren<Volume>();
             var profile=vol.sharedProfile;
@@ -50,6 +56,20 @@ namespace CrimsonKagura
                 else AssetDatabase.CreateAsset(surface.navMeshData,path);
             }
             AssetDatabase.SaveAssets();EditorSceneManager.SaveScene(scene,scenePath);Check();
+        }
+        static T Persist<T>(T generated,string folder,string suffix,Dictionary<Object,Object> cache,HashSet<string> filenames) where T : Object
+        {
+            if(!generated || AssetDatabase.Contains(generated)) return generated;
+            if(cache.TryGetValue(generated,out var cached)) return (T)cached;
+            string name=string.Concat(generated.name.Split(Path.GetInvalidFileNameChars()));
+            string stem=folder+"/"+name;
+            string path=stem+suffix;
+            for(int index=2;!filenames.Add(path);index++) path=stem+"-"+index+suffix;
+            var saved=AssetDatabase.LoadAssetAtPath<T>(path);
+            if(saved) EditorUtility.CopySerialized(generated,saved);
+            else { AssetDatabase.CreateAsset(generated,path);saved=generated; }
+            cache.Add(generated,saved);
+            return saved;
         }
         [MenuItem("CrimsonKagura/Check Shrine Assets")]
         public static void Check()

@@ -51,7 +51,7 @@ namespace CrimsonKagura
                     t.Roared=true;Interrupt(e,1);t.Agent.Warp(new Vector3(0,0,112));
                     var away=Hero.position-e.transform.position;if(away.magnitude<7)mover.Move(away.normalized*3);
                     vfx.Burst(e.transform.position+Vector3.up*2,Palette.DangerCrimson,80); Audio.Play(Cue.Thunder);
-                    var moon=GameObject.Find("Crimson moon");if(moon)moon.GetComponent<Renderer>().sharedMaterial=Toon(Palette.ToriiVermilion,2);
+                    rites.Eclipse();
                 }
                 b.Tick(dt);e.Animate(dt,raw,t.Casting?1-Mathf.Clamp01(t.Delay):0);
                 if(b.Broken>0||b.Transition>0){Interrupt(e,.65f);continue;}
@@ -140,6 +140,8 @@ namespace CrimsonKagura
         sealed class Shot
         {
             public Transform Visual;
+            public Renderer Flame;
+            public Transform Paper;
             public YokaiRigBuilder Source,Target;
             public Vector3 Direction;
             public bool Hostile,Seal;
@@ -150,11 +152,22 @@ namespace CrimsonKagura
         readonly Stack<Shot> reserve=new Stack<Shot>();
         void Shoot(YokaiRigBuilder source,YokaiRigBuilder target,Vector3 at,Vector3 direction,int damage,int posture,float freeze)
         {
-            var s=reserve.Count>0?reserve.Pop():new Shot{Visual=Part(transform,"Spirit projectile",PrimitiveType.Cube,at,Vector3.one,Palette.KosodeIvory,1)};
+            var s=reserve.Count>0?reserve.Pop():CreateShot();
             s.Source=source;s.Target=target;s.Direction=direction;s.Damage=damage;s.Posture=posture;s.Freeze=freeze;
             s.Hostile=source;s.Seal=!source;s.Life=3;s.Visual.gameObject.SetActive(true);s.Visual.position=at;
-            s.Visual.GetComponent<Renderer>().sharedMaterial=Toon(source?Palette.MiasmaViolet:Palette.KosodeIvory,1.8f);
-            s.Visual.localScale=source?Vector3.one*.34f:new Vector3(.18f,.33f,.06f); shots.Add(s);
+            s.Paper.gameObject.SetActive(!source);
+            s.Flame.enabled=source;
+            if(source)s.Flame.sharedMaterial=Toon(Palette.MiasmaViolet,1.8f);
+            shots.Add(s);
+        }
+        Shot CreateShot()
+        {
+            var root=Group(transform,"Spirit projectile",Vector3.zero);
+            var paper=OfudaPaper.Hang(root,Vector3.zero);
+            paper.localScale=Vector3.one*.46f;
+            paper.localRotation=Quaternion.Euler(28,0,12);
+            var flame=Part(root,"Foxfire pearl",PrimitiveType.Sphere,Vector3.zero,new Vector3(.27f,.27f,.46f),Palette.MiasmaViolet,1.8f);
+            return new Shot{Visual=root,Paper=paper,Flame=flame.GetComponent<Renderer>()};
         }
         void LaunchCards(YokaiRigBuilder target,int count,Strike data)
         {
@@ -181,7 +194,7 @@ namespace CrimsonKagura
                         if((bat||Receive(s.Source,s.Damage,false,true)==Defense.Mirror)&&s.Source)
                         {
                             s.Hostile=false;s.Seal=false;s.Target=s.Source;s.Direction=-s.Direction;s.Damage=EnemyBrain.Reflect(s.Source.Brain.Kind==Yokai.Wisp?28:s.Damage);
-                            s.Visual.GetComponent<Renderer>().sharedMaterial=Toon(Palette.KaguraGold,2);continue;
+                            s.Flame.sharedMaterial=Toon(Palette.KaguraGold,2);continue;
                         }
                     }
                     else Deal(s.Target,s.Damage,s.Posture,s.Freeze,s.Seal);

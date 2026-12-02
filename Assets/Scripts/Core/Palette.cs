@@ -16,6 +16,7 @@ namespace CrimsonKagura
         public static readonly Color DangerCrimson = Rgb(0xFF2E4C);
         public static readonly Color Moonlight = Rgb(0xFFDAD2);
         public static readonly Color Sky = Rgb(0x2B335A);
+        public static readonly Color MountainMist = Rgb(0x79769C);
         public static readonly Color Equator = Rgb(0x1F2238);
         public static readonly Color Ground = Rgb(0x2A1C24);
     }
