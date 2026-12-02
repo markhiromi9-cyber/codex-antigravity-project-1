@@ -40,7 +40,7 @@ Shader "CrimsonKagura/ShrineDusk"
                 }
                 sky=lerp(_Nadir.rgb,sky,smoothstep(-.33,.035,latitude));
                 sky=lerp(sky,_Zenith.rgb,smoothstep(.86,1.32,latitude));
-                return half4(sky,1);
+                return half4(sky*half3(.55,.55,.71),1);
             }
             ENDHLSL
         }

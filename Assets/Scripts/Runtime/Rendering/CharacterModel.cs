@@ -35,11 +35,14 @@ namespace CrimsonKagura
                 var shader = Resources.Load<Shader>("Characters/StarSilk");
                 starSilk = new Material(shader) { name = "Midnight silk, embroidery and hair" };
                 starSilk.SetTexture("_Pattern", Resources.Load<Texture2D>("Characters/StarPattern"));
+                starSilk.SetTexture("_NormalMap", Resources.Load<Texture2D>("Characters/StarNormal"));
+                starSilk.SetTexture("_ILM", Resources.Load<Texture2D>("Characters/StarILM"));
             }
             if (isStarMaiden && name == "Face" && !facePaint)
             {
                 facePaint = new Material(starSilk) { name = "Star maiden portrait" };
                 facePaint.SetTexture("_FaceMap", Resources.Load<Texture2D>("Characters/MaidenFace"));
+                facePaint.SetTexture("_FaceSDF", Resources.Load<Texture2D>("Characters/MaidenFaceSDF"));
                 facePaint.SetFloat("_FacePaint", 1);
             }
             var renderer = joint.gameObject.AddComponent<MeshRenderer>();
@@ -65,6 +68,9 @@ namespace CrimsonKagura
             lacquer.SetFloat("_Kind", (int)species);
             lacquer.SetFloat("_Part", piece);
             lacquer.SetTexture("_Ink", Resources.Load<Texture2D>("Characters/YokaiInk"));
+            lacquer.SetTexture("_NormalMap", Resources.Load<Texture2D>("Characters/YokaiNormal"));
+            lacquer.SetTexture("_Finish", Resources.Load<Texture2D>("Characters/YokaiFinish"));
+            lacquer.SetColor("_BurnColor", species == Yokai.Wisp ? new Color(.19f, 1.4f, 1.72f) : new Color(2.0f, .50f, .085f));
             return lacquers[piece] = lacquer;
         }
     }

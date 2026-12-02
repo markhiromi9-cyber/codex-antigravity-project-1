@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -7,26 +8,61 @@ namespace CrimsonKagura
     public sealed class SpiritAfterimages : MonoBehaviour
     {
         const int Frames=4;
-        MeshFilter[] source;
-        Transform[,] parts;
+        struct EchoPose
+        {
+            public Transform source, copy;
+        }
+        readonly EchoPose[][] poses = new EchoPose[Frames][];
+        SkinnedMeshRenderer[] sources;
+        SkinnedMeshRenderer[,] skinCopies;
         readonly GameObject[] ghosts=new GameObject[Frames];
         readonly float[] life=new float[Frames];
         int next;
         float interval;
         public void Build(Transform dancer)
         {
-            source=dancer.GetComponentsInChildren<MeshFilter>();parts=new Transform[Frames,source.Length];
+            var source=dancer.GetComponentsInChildren<MeshFilter>();
+            sources=dancer.GetComponentsInChildren<SkinnedMeshRenderer>();
+            skinCopies=new SkinnedMeshRenderer[Frames,sources.Length];
             for(int frame=0;frame<Frames;frame++)
             {
                 ghosts[frame]=MaterialLibrary.Group(transform,"Afterimage",Vector3.zero).gameObject;
+                var transforms=new Dictionary<Transform,Transform>();
+                Transform CopyPose(Transform original)
+                {
+                    if(transforms.TryGetValue(original,out var existing))return existing;
+                    var copy=MaterialLibrary.Group(ghosts[frame].transform,original.name,Vector3.zero);
+                    transforms.Add(original,copy);
+                    return copy;
+                }
                 var tint=MaterialLibrary.Toon(frame%2==0?Palette.SpiritCyan:Palette.DangerCrimson,.85f);
                 for(int i=0;i<source.Length;i++)
                 {
-                    var t=MaterialLibrary.Group(ghosts[frame].transform,"Echo",Vector3.zero);
+                    var t=CopyPose(source[i].transform);
                     t.gameObject.AddComponent<MeshFilter>().sharedMesh=source[i].sharedMesh;
                     var renderer=t.gameObject.AddComponent<MeshRenderer>();renderer.sharedMaterial=tint;
-                    renderer.shadowCastingMode=ShadowCastingMode.Off;parts[frame,i]=t;
+                    renderer.shadowCastingMode=ShadowCastingMode.Off;
                 }
+                // Each afterimage keeps a frozen set of joint transforms. The GPU
+                // reuses the imported weights and mesh without baking on the combat thread.
+                for(int index=0;index<sources.Length;index++)
+                {
+                    var skin=sources[index];
+                    var echo=CopyPose(skin.transform).gameObject.AddComponent<SkinnedMeshRenderer>();
+                    skinCopies[frame,index]=echo;
+                    var bones=skin.bones;
+                    for(int b=0;b<bones.Length;b++)bones[b]=CopyPose(bones[b]);
+                    echo.sharedMesh=skin.sharedMesh;
+                    echo.bones=bones;
+                    echo.rootBone=CopyPose(skin.rootBone);
+                    echo.localBounds=skin.localBounds;
+                    echo.quality=skin.quality;
+                    echo.shadowCastingMode=ShadowCastingMode.Off;
+                    echo.sharedMaterial=tint;
+                }
+                var pose=new List<EchoPose>(transforms.Count);
+                foreach(var pair in transforms)pose.Add(new EchoPose{source=pair.Key,copy=pair.Value});
+                poses[frame]=pose.ToArray();
                 ghosts[frame].SetActive(false);
             }
         }
@@ -37,11 +73,14 @@ namespace CrimsonKagura
             if(!emit || interval>0)return;
             interval=.09f;int frame=next++%Frames;
             ghosts[frame].SetActive(true);life[frame]=.19f;
-            for(int i=0;i<source.Length;i++)
+            foreach(var pose in poses[frame])
             {
-                var origin=source[i].transform;var echo=parts[frame,i];
-                echo.SetPositionAndRotation(origin.position,origin.rotation);echo.localScale=origin.lossyScale*.97f;
+                pose.copy.SetPositionAndRotation(pose.source.position,pose.source.rotation);
+                pose.copy.localScale=pose.source.lossyScale;
             }
+            for(int i=0;i<sources.Length;i++)
+                for(int b=0;b<sources[i].sharedMesh.blendShapeCount;b++)
+                    skinCopies[frame,i].SetBlendShapeWeight(b,sources[i].GetBlendShapeWeight(b));
         }
     }
 }

@@ -44,7 +44,8 @@ namespace CrimsonKagura
                 if(b.Hp<=0)
                 {
                     if(locked==e)locked=null;
-                    Interrupt(e,0);tactics.Remove(e);enemies.RemoveAt(i);Destroy(e.gameObject);continue;
+                    Interrupt(e,0);tactics.Remove(e);enemies.RemoveAt(i);
+                    e.Purify();Destroy(e.gameObject);continue;
                 }
                 if(b.Enraged&&!t.Roared)
                 {
@@ -92,8 +93,7 @@ namespace CrimsonKagura
         void Signal(YokaiRigBuilder e,Pattern pattern)
         {
             bool danger=Dangerous(pattern);
-            e.Warning.gameObject.SetActive(true);
-            foreach(var r in e.Warning.GetComponentsInChildren<MeshRenderer>())r.sharedMaterial=Toon(danger?Palette.DangerCrimson:Palette.KaguraGold,2);
+            e.ShowWarning(danger);
             Audio.Play(danger?Cue.Danger:Cue.Bell);
         }
         void Resolve(YokaiRigBuilder e,Tactic t,float distance)

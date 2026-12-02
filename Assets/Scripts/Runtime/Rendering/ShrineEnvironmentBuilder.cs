@@ -27,7 +27,7 @@ namespace CrimsonKagura
             BuildApproach(env);
             BuildCourtyard(env);
             BuildSanctuary(env);
-            ShrineArt.Place(env,"ForestBanks",Vector3.zero);
+            ShrineArt.Place(env,"ForestBanks",Vector3.zero,castShadows:false);
             BuildGrove(env);
 
             Part(env,"Crimson moon",PrimitiveType.Sphere,new Vector3(4,30,165),
@@ -99,7 +99,7 @@ namespace CrimsonKagura
                     if (i%2==0)
                         ShrineArt.Place(env,"Cedar",new Vector3(x+side*(7+i%4),-.18f,z+3),i*35+21,.87f+.055f*(i%5));
                     if (i%3==0)
-                        ShrineArt.Place(env,"FloweringCherry",new Vector3(x+side*1.3f,-1,z+3),i*39,.61f+.12f*(i%2));
+                        ShrineArt.Place(env,"OrchardCherry",new Vector3(x+side*1.3f,-1,z+3),i*39,.61f+.12f*(i%2));
                 }
             }
         }
@@ -120,7 +120,8 @@ namespace CrimsonKagura
         {
             ShrineArt.Place(env,"Kasuga",new Vector3(x,0,z));
             var lamp=Group(env,"Candle",new Vector3(x,1.68f,z)).gameObject.AddComponent<Light>();
-            lamp.type=LightType.Point; lamp.color=Palette.KaguraGold; lamp.range=6; lamp.intensity=3;
+            lamp.type=LightType.Point; lamp.color=Color.Lerp(Palette.KaguraGold,Palette.ToriiVermilion,.17f);
+            lamp.range=9.5f; lamp.intensity=7.2f;
         }
 
         public static NavMeshSurface Bake(Transform env)

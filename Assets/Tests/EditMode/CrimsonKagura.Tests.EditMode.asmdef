@@ -2,7 +2,9 @@
   "name": "CrimsonKagura.Tests.EditMode",
   "references": [
     "CrimsonKagura.Core",
-    "CrimsonKagura.Runtime"
+    "CrimsonKagura.Runtime",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
   ],
   "includePlatforms": [
     "Editor"

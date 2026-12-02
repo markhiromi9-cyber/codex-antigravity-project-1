@@ -25,7 +25,7 @@ namespace CrimsonKagura
             sky.SetTexture("_Panorama",Resources.Load<Texture2D>("KaguraHighlands"));
             sky.SetColor("_Zenith",Palette.Sky); sky.SetColor("_Horizon",Palette.Equator); sky.SetColor("_Nadir",Palette.Ground);
             RenderSettings.skybox=sky; RenderSettings.fog=true; RenderSettings.fogMode=FogMode.ExponentialSquared;
-            RenderSettings.fogDensity=.007f; RenderSettings.fogColor=Palette.MountainMist;
+            RenderSettings.fogDensity=.0058f; RenderSettings.fogColor=Palette.FestivalMist;
             RenderSettings.ambientMode=AmbientMode.Trilight; RenderSettings.ambientSkyColor=Palette.Sky;
             RenderSettings.ambientEquatorColor=Palette.Equator; RenderSettings.ambientGroundColor=Palette.Ground;
             var key=RenderSettings.sun;
@@ -34,14 +34,11 @@ namespace CrimsonKagura
                 foreach(var light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if(light.type==LightType.Directional){key=light;break;}
                 if(!key) key=MaterialLibrary.Group(root.transform,"Moonlight",Vector3.zero).gameObject.AddComponent<Light>();
             }
-            key.type=LightType.Directional; key.transform.rotation=Quaternion.Euler(42,-32,0); key.intensity=1.15f;
-            key.color=Palette.Moonlight; key.shadows=LightShadows.Soft; RenderSettings.sun=key;
+            key.type=LightType.Directional; key.transform.rotation=Quaternion.Euler(37,-33,0); key.intensity=1.38f;
+            key.color=Palette.FestivalMoonlight; key.shadows=LightShadows.Soft; RenderSettings.sun=key;
+            FestivalAtmosphere.Build(root.transform);
             var volume=MaterialLibrary.Group(root.transform,"Moonlit atmosphere",Vector3.zero).gameObject.AddComponent<Volume>();
-            volume.isGlobal=true; volume.priority=10; var profile=ScriptableObject.CreateInstance<VolumeProfile>(); volume.sharedProfile=profile;
-            profile.Add<Tonemapping>().mode.Override(TonemappingMode.Neutral);
-            var bloom=profile.Add<Bloom>(); bloom.threshold.Override(1.1f); bloom.intensity.Override(.35f);
-            var vignette=profile.Add<Vignette>(); vignette.intensity.Override(.22f); vignette.color.Override(Palette.MoonShadow);
-            var colors=profile.Add<ColorAdjustments>(); colors.saturation.Override(8); colors.contrast.Override(6);
+            volume.isGlobal=true; volume.priority=10; volume.sharedProfile=Resources.Load<FestivalLook>("FestivalLook").Profile;
             return root;
         }
     }

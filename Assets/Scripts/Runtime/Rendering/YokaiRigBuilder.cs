@@ -8,6 +8,7 @@ namespace CrimsonKagura
         public EnemyBrain Brain;
         public Transform Model, Warning, Ornaments;
         public Renderer Chest;
+        MeshRenderer engravedWarning;
         Transform sword;
         TrailRenderer bladeTrail;
         float swingLeft;
@@ -38,9 +39,15 @@ namespace CrimsonKagura
                 legs[0] = sculpture.Attach(Model, "ShinL", new Vector3(-.176f, .60f, 0));
                 legs[1] = sculpture.Attach(Model, "ShinR", new Vector3(.176f, .60f, 0));
             }
-            Ornaments=Group(Model,"Orbit",Vector3.up*1.4f);
+            Ornaments=Group(Model,"Orbit",Vector3.up*(boss?1.13f:1.4f));
             if(wisp || boss) sculpture.Attach(Ornaments, "Charms", Vector3.zero);
-            for(int i=0;i<5;i++) seals[i]=Part(Ornaments,"Ofuda",PrimitiveType.Cube,Quaternion.Euler(0,i*72,0)*Vector3.forward*.63f,new Vector3(.18f,.34f,.05f),Palette.SpiritCyan,1);
+            for(int i=0;i<seals.Length;i++)
+            {
+                var rotation=Quaternion.Euler(0,i*72,0);
+                seals[i]=OfudaPaper.Hang(Ornaments,rotation*Vector3.forward*.71f+Vector3.down*.39f);
+                seals[i].localRotation=rotation*Quaternion.Euler(-11,0,9);
+                seals[i].localScale=new Vector3(.43f,.35f,1);
+            }
             if (!boss)
             {
                 float height = wisp ? 1.66f : 2.1f*scale;
@@ -48,8 +55,23 @@ namespace CrimsonKagura
                 bars.gameObject.AddComponent<YokaiVitals>().Bind(Brain);
             }
             Warning=Group(transform,"Telegraph",Vector3.up*(boss ? 2.7f : 2.24f*scale));
-            for(int i=0;i<2;i++) Part(Warning,"Star",PrimitiveType.Cube,Vector3.zero,new Vector3(.14f,.85f,.12f),Palette.KaguraGold,2).localRotation=Quaternion.Euler(0,0,90*i);
+            engravedWarning=YokaiSigil.Build(Warning);
             Warning.gameObject.SetActive(false);
+        }
+        public void ShowWarning(bool danger)
+        {
+            engravedWarning.sharedMaterial=YokaiSigil.Pigment(danger);
+            Warning.gameObject.SetActive(true);
+        }
+
+        public PurificationFade Purify()
+        {
+            foreach(var seal in seals)seal.gameObject.SetActive(false);
+            if(bladeTrail){bladeTrail.emitting=false;bladeTrail.Clear();}
+            Warning.gameObject.SetActive(false);
+            Model.SetParent(transform.parent,true);
+            var fade=Model.gameObject.AddComponent<PurificationFade>();fade.Begin(Brain.Kind);
+            return fade;
         }
         MaterialPropertyBlock block;
         float phase;

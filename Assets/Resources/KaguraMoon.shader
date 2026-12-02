@@ -39,7 +39,7 @@ Shader "CrimsonKagura/EmbroideredMoon"
                 half3 base=lerp(half3(.55,.125,.19),half3(1.15,.61,.52),seas);
                 if(_Phase>.5)base=lerp(half3(.39,.067,.13),half3(.96,.33,.24),seas);
                 if(_Phase>1.5)base=lerp(half3(.62,.61,.86),half3(1.15,1.06,.92),seas);
-                return half4(base*(.66+.42*key)+half3(.36,.19,.17)*halo,1);
+                return half4(base*(1.05+.82*key)+half3(.68,.32,.22)*halo,1);
             }
             ENDHLSL
         }

@@ -47,6 +47,7 @@ namespace CrimsonKagura
         void ResetRun()
         {
             foreach(var enemy in enemies) Destroy(enemy.gameObject); enemies.Clear();
+            foreach(var remnant in GetComponentsInChildren<PurificationFade>())Destroy(remnant.gameObject);
             ClearShots(); tactics.Clear(); tokens=new AttackTokenCoordinator(); locked=null; finishTarget=null;
             rites.ResetGrounds(); Stage=new StageProgression(); Sim=new CombatSimulation(); Sim.Started+=StartMove; Sim.Pulse+=Strike;
             Choices=null; waveLive=false; held=-1; guard=false; echoes.Tick(1,false);

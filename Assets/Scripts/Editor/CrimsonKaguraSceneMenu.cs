@@ -41,8 +41,8 @@ namespace CrimsonKagura
             var profile=vol.sharedProfile;
             string profilePath=folder+"/Moonlit.asset";
             var existing=AssetDatabase.LoadAssetAtPath<VolumeProfile>(profilePath);
-            if(existing)vol.sharedProfile=existing;
-            else
+            if(!AssetDatabase.Contains(profile) && existing)vol.sharedProfile=existing;
+            else if(!AssetDatabase.Contains(profile))
             {
                 AssetDatabase.CreateAsset(profile,profilePath);
                 foreach(var component in profile.components)AssetDatabase.AddObjectToAsset(component,profile);
@@ -74,10 +74,20 @@ namespace CrimsonKagura
         [MenuItem("CrimsonKagura/Check Shrine Assets")]
         public static void Check()
         {
-            var shader=Shader.Find("CrimsonKagura/Toon");
-            if(!shader||ShaderUtil.ShaderHasError(shader))throw new System.InvalidOperationException("Toon shader import failed");
-            foreach(var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
-                if(!r.sharedMaterial||r.sharedMaterial.name=="Default-Material")Debug.LogWarning("Missing shrine pigment",r);
+            foreach(string guid in AssetDatabase.FindAssets("t:Shader",new[]{"Assets/Resources","Assets/Shaders"}))
+            {
+                string path=AssetDatabase.GUIDToAssetPath(guid);
+                var shader=AssetDatabase.LoadAssetAtPath<Shader>(path);
+                if(!shader || !shader.isSupported || ShaderUtil.ShaderHasError(shader))
+                    throw new System.InvalidOperationException("Unsupported or failed shader at "+path);
+            }
+            foreach(var renderer in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if(renderer is not MeshRenderer && renderer is not SkinnedMeshRenderer)continue;
+                foreach(var material in renderer.sharedMaterials)
+                    if(!material || !material.shader || material.shader.name=="Hidden/InternalErrorShader" || material.name=="Default-Material")
+                        throw new System.InvalidOperationException("Missing shrine material on "+renderer.name);
+            }
             Debug.Log("Shrine asset scan complete.");
         }
     }

@@ -1,0 +1,10 @@
+{
+  "name": "CrimsonKagura.Tests.PlayMode",
+  "references": [
+    "CrimsonKagura.Core",
+    "CrimsonKagura.Runtime"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
