@@ -7,7 +7,7 @@ namespace CrimsonKagura
     {
         public Transform Body, Hand, Tip;
         readonly Transform[] limbs=new Transform[4];
-        Transform ribbon, paper;
+        Transform mantle, tail;
         Renderer[] surfaces;
         MaterialPropertyBlock flash;
         float flashLeft;
@@ -15,23 +15,23 @@ namespace CrimsonKagura
         public void Build()
         {
             Body=Group(transform,"Dancer",Vector3.zero);
-            Part(Body,"Kosode",PrimitiveType.Capsule,new Vector3(0,1.17f,0),new Vector3(.54f,.37f,.4f),Palette.KosodeIvory);
-            Part(Body,"Hakama",PrimitiveType.Cylinder,new Vector3(0,.66f,0),new Vector3(.72f,.34f,.52f),Palette.ToriiVermilion);
-            Part(Body,"Face",PrimitiveType.Sphere,new Vector3(0,1.75f,0),Vector3.one*.44f,Palette.KosodeIvory);
-            Part(Body,"Hair",PrimitiveType.Sphere,new Vector3(0,1.84f,-.05f),new Vector3(.47f,.39f,.46f),Palette.MoonShadow);
-            ribbon=Part(Body,"Hair ribbon",PrimitiveType.Cube,new Vector3(0,1.55f,-.24f),new Vector3(.18f,.55f,.09f),Palette.ToriiVermilion);
-            for(int i=0;i<4;i++)
+            var model = CharacterModel.Load("StarMaiden");
+            model.Attach(Body, "Bodice", Vector3.zero);
+            model.Attach(Body, "Face", Vector3.zero);
+            model.Attach(Body, "Portrait", Vector3.zero);
+            mantle = model.Attach(Body, "Mantle", Vector3.zero);
+            tail = model.Attach(Body, "Tail", Vector3.zero);
+            for (int i = 0; i < 4; i++)
             {
-                bool arm=i<2;
-                limbs[i]=Group(Body,arm?"Sleeve pivot":"Foot pivot",new Vector3((i%2==0?-1:1)*(arm?.34f:.2f),arm?1.38f:.52f,0));
-                Part(limbs[i],arm?"Bell sleeve":"Tabi",PrimitiveType.Cube,new Vector3(0,-.24f,0),
-                    arm?new Vector3(.34f,.62f,.38f):new Vector3(.2f,.47f,.24f),Palette.KosodeIvory);
+                bool arm = i < 2;
+                float side = i % 2 == 0 ? -1 : 1;
+                var origin = new Vector3(side * (arm ? .236f : .126f), arm ? 1.12f : .485f, 0);
+                string piece = (arm ? "Sleeve" : "Boot") + (side < 0 ? "L" : "R");
+                limbs[i] = model.Attach(Body, piece, origin);
             }
-            Hand=Group(limbs[1],"Gohei base",new Vector3(0,-.4f,.08f));
-            Part(Hand,"Gohei",PrimitiveType.Cylinder,new Vector3(0,0,.62f),new Vector3(.055f,.65f,.055f),Palette.SacredTimber).localRotation=Quaternion.Euler(90,0,0);
-            Tip=Group(Hand,"Gohei tip",Vector3.forward*1.35f);
-            paper=Group(Tip,"Shide",Vector3.zero);
-            for(int i=0;i<4;i++) Part(paper,"Fold",PrimitiveType.Cube,new Vector3(.09f*(i%2),-.12f*i,0),new Vector3(.22f,.18f,.04f),Palette.KosodeIvory);
+            Hand = model.Attach(limbs[1], "Wand", new Vector3(.048f, -.366f, .041f));
+            Hand.localRotation = Quaternion.Euler(-18, 38, -8);
+            Tip = Group(Hand, "Paper tip", new Vector3(0, -.12f, 1.13f));
         }
         public void HitFlash()
         {
@@ -54,7 +54,18 @@ namespace CrimsonKagura
             float swing=sim.Action==Move.Light ? Mathf.Sin(Mathf.PI*Mathf.Clamp01(sim.Age/(sim.Data.Startup+sim.Data.Active))) : 0;
             for(int i=0;i<4;i++) limbs[i].localRotation=Quaternion.Euler((i==0||i==3?1:-1)*step*32*gait,i==1?swing*130-55*swing*swing:0,i==1?-50*swing:0);
             lag=Mathf.Lerp(lag,step*gait*20+swing*45,1-Mathf.Exp(-dt/.08f));
-            ribbon.localRotation=paper.localRotation=Quaternion.Euler(lag+3*breath,0,0);
+            float fraction = sim.Action == Move.Light ? Mathf.Clamp01(sim.Age/(sim.Data.Startup+sim.Data.Active)) : 0;
+            switch (sim.Combo)
+            {
+                case 1: limbs[1].Rotate(0, -145*swing, -12*swing); break;
+                case 2: Body.Rotate(0, 360*fraction, 0); break;
+                case 3:
+                    Body.localPosition += Vector3.up * .16f*swing;
+                    limbs[1].Rotate(-115*swing, -42*swing, 0);
+                    break;
+            }
+            mantle.localRotation = Quaternion.Euler(lag*.07f, Mathf.Sin(phase*3)*2, 0);
+            tail.localRotation = Quaternion.Euler(0, Mathf.Sin(phase*3.3f)*9+lag*.16f, 0);
         }
     }
 }

@@ -30,7 +30,7 @@ namespace CrimsonKagura
         GameShellUI ui;
         ShrineRites rites;
         SpiritAfterimages echoes;
-        Vector3 heading, dodge, homing;
+        Vector3 heading, dodge, homing, dodgeOrigin;
         bool guard, waveLive, switching;
         float held=-1, petals;
         public void Build()
@@ -57,6 +57,7 @@ namespace CrimsonKagura
         public void Begin(){ResetRun(); Change(Shell.Playing);}
         public void Change(Shell state)
         {
+            if(state==Shell.Title){if(State!=Shell.Title)ResetRun();Director.Yaw=168;}
             State=state; bool active=state==Shell.Playing && Choices==null;
             Cursor.lockState=active?CursorLockMode.Locked:CursorLockMode.None; Cursor.visible=!active; held=-1;
             ui.Refresh();
@@ -146,7 +147,7 @@ namespace CrimsonKagura
         }
         void StartMove(Move move)
         {
-            if(move==Move.Dodge)dodge=heading.sqrMagnitude>.01f?heading.normalized:Hero.forward;
+            if(move==Move.Dodge){dodgeOrigin=Hero.position;dodge=heading.sqrMagnitude>.01f?heading.normalized:Hero.forward;}
             if(move==Move.Light)
             {
                 var target=locked?locked:Nearest(3.8f,false,true); homing=Vector3.zero;
@@ -165,7 +166,7 @@ namespace CrimsonKagura
         void Strike(Move move,int pulse)
         {
             var data=Sim.Data;
-            if(move==Move.Ofuda||move==Move.Charged){LaunchCards(locked?locked:Nearest(20),move==Move.Charged?5:2,data);return;}
+            if(move==Move.Ofuda||move==Move.Charged){LaunchCards(locked?locked:Nearest(20),move==Move.Charged?5:Sim.FreeOfuda?1:2,data);return;}
             if(move!=Move.Light&&move!=Move.Finish&&move!=Move.Ultimate)return;
             bool heavy=move==Move.Light&&Sim.Combo==3, storm=heavy&&Sim.Charms.Has(Charm.Storm);
             if(move==Move.Ultimate)vfx.Burst(Hero.position+Vector3.up,Palette.KaguraGold,48);
@@ -209,15 +210,15 @@ namespace CrimsonKagura
                     bool court=Stage.Area==CrimsonKagura.Stage.CourtBlessing;
                     Sim.Hp=court?Sim.MaxHp:Mathf.Min(Sim.MaxHp,Sim.Hp+.3f*Sim.MaxHp);
                     if(court)Sim.Stamina=Sim.Spirit=100;
-                    Choices=Sim.Charms.Draw(new System.Random());Change(Shell.Playing);return;
+                    rites.ClearField(); Choices=Sim.Charms.Draw(new System.Random());Change(Shell.Playing);return;
                 }
             }
             if(waveLive)return;
             Vector3 center;
             if(Stage.Area==CrimsonKagura.Stage.Path)
             {
-                center=new Vector3(0,0,Stage.Wave==0?9:28);Objective="净化参道   ·   "+(Stage.Wave+1)+" / 2";
-                if(Hero.position.z<center.z-9)return;
+                center=new Vector3(0,0,Stage.Wave==0?21:30);Objective="净化参道   ·   "+(Stage.Wave+1)+" / 2";
+                if(Hero.position.z<(Stage.Wave==0 ? 11 : 21))return;
                 for(int i=0;i<(Stage.Wave==0?3:4);i++)Spawn(Stage.Wave==1&&i<2?Yokai.Soldier:Yokai.Wisp,center+new Vector3((i-1)*2,0,i%2*2));
             }
             else if(Stage.Area==CrimsonKagura.Stage.Court)

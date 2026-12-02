@@ -35,16 +35,18 @@ namespace CrimsonKagura
         public void Frame(Vector3 player,Transform target,Vector2 look,bool title,float dt)
         {
             Yaw+=title?dt*12:look.x; pitch=Mathf.Clamp(pitch-look.y,-12,55);
-            var aim=player+Vector3.up*1.45f;
+            var aim=player+Vector3.up*(title?1.08f:1.45f);
+            var shoulder=title?new Vector3(-.96f,0,0):target?new Vector3(1.02f,.94f,0):new Vector3(.58f,.24f,0);
+            arm.ShoulderOffset=Vector3.Lerp(arm.ShoulderOffset,shoulder,1-Mathf.Exp(-dt*12));
             if(target)
             {
                 aim=Vector3.Lerp(aim,target.position+Vector3.up*1.4f,.35f);
                 var delta=target.position-player;
                 Yaw=Mathf.LerpAngle(Yaw,Mathf.Atan2(delta.x,delta.z)*Mathf.Rad2Deg,1-Mathf.Exp(-dt*10));
             }
-            pivot.SetPositionAndRotation(aim,Quaternion.Euler(pitch,Yaw,0));
-            float distance=title?8:5.8f;
-            if(Physics.SphereCast(aim+pivot.right*.55f,.22f,-pivot.forward,out var hit,distance,1,QueryTriggerInteraction.Ignore))
+            pivot.SetPositionAndRotation(aim,Quaternion.Euler(title?4:target?Mathf.Clamp(pitch,11,30):pitch,Yaw,0));
+            float distance=title?3.6f:target?6.25f:5.8f;
+            if(Physics.SphereCast(pivot.TransformPoint(arm.ShoulderOffset),.22f,-pivot.forward,out var hit,distance,1,QueryTriggerInteraction.Ignore))
                 distance=Mathf.Max(.5f,hit.distance-.1f);
             arm.CameraDistance=Mathf.Lerp(arm.CameraDistance,distance,1-Mathf.Exp(-dt*18));
             trauma=Mathf.Max(0,trauma-dt*2); rig.Lens.FieldOfView=56+trauma*8;

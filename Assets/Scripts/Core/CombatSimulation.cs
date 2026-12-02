@@ -19,7 +19,8 @@ namespace CrimsonKagura
         public event Action<Move> Started;
         public event Action<Move,int> Pulse;
         double now, lastLight = -10;
-        float rest;
+        float rest, hitProtection, ofudaCooldown;
+        public bool FreeOfuda { get; private set; }
         int pulses;
         public void Press(Move move) => Buffer.Press(move, now);
         public void Gain(float amount) => Spirit = Mathf.Clamp(Spirit + amount * (Charms.Has(Charm.Moon) ? 1.4f : 1),0,100);
@@ -36,16 +37,22 @@ namespace CrimsonKagura
             if (PlayerDt <= 0) return;
             Score.Tick(PlayerDt);
             rest -= PlayerDt;
+            hitProtection -= PlayerDt;
+            ofudaCooldown -= PlayerDt;
             if (rest <= 0) Stamina = Mathf.Min(100, Stamina+38*PlayerDt);
             Move input = Buffer.Peek(now);
-            if (input != Move.Idle && (Action == Move.Idle || Age >= Data.Startup+Data.Active))
+            bool defensiveCancel = Action == Move.Light && (input == Move.Dodge || input == Move.Parry);
+            if (input != Move.Idle && (Action == Move.Idle || defensiveCancel || Age >= Data.Startup+Data.Active))
             {
                 Buffer.Clear();
                 var next = CombatConfig.For(input,0);
-                if (Spirit >= -next.Spirit && (input != Move.Dodge || Stamina >= 22) && (input != Move.Finish || canFinish))
+                bool freeOfuda = input == Move.Ofuda && Spirit < -next.Spirit && ofudaCooldown <= 0;
+                if ((freeOfuda || Spirit >= -next.Spirit) && (input != Move.Dodge || Stamina >= 22) && (input != Move.Finish || canFinish))
                 {
                     if (input == Move.Light) { Combo = now-lastLight < .85 ? (Combo+1)%4 : 0; lastLight = now; }
-                    if (next.Spirit < 0) Spirit += next.Spirit;
+                    FreeOfuda = freeOfuda;
+                    if (freeOfuda) ofudaCooldown = 1.2f;
+                    else if (next.Spirit < 0) Spirit += next.Spirit;
                     if (input == Move.Dodge) { Stamina -= 22; rest = .55f; }
                     if (input == Move.Ultimate && Charms.Has(Charm.Moon)) Spirit += 30;
                     Action = input; Age = 0; pulses = 0; Started?.Invoke(input);
@@ -63,7 +70,7 @@ namespace CrimsonKagura
             if (Action == Move.Finish || Action == Move.Ultimate) return Defense.Evade;
             if (Action == Move.Dodge && Age <= .2f)
             {
-                if (!danger || Age > .18f || Witch > 0) return Defense.Evade;
+                if (Age > .18f || Witch > 0) return Defense.Evade;
                 Witch = Charms.Has(Charm.Inari) ? 2.6f : 1.8f;
                 Freeze = .06f; Gain(20); RewardDefense();
                 return Defense.Insight;
@@ -72,9 +79,10 @@ namespace CrimsonKagura
             {
                 Gain(25); Freeze = .11f; RewardDefense(); return Defense.Mirror;
             }
+            if (hitProtection > 0) return Defense.Evade;
             if (!danger && guard && Stamina >= 10)
             { Hp = Mathf.Max(0, Hp-damage*.3f); Stamina -= 10; rest = .55f; return Defense.Guard; }
-            Hp = Mathf.Max(0, Hp-damage); Score.Hurt(); return Defense.Hit;
+            hitProtection = .25f; Hp = Mathf.Max(0, Hp-damage); Score.Hurt(); return Defense.Hit;
         }
         void RewardDefense() { Stamina = Mathf.Min(100, Stamina+30); Score.Precise++; }
         public static bool InArc(Vector3 forward, Vector3 delta, float radius, float angle)

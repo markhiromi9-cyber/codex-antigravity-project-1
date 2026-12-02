@@ -51,6 +51,7 @@ namespace CrimsonKagura
             vision=Mathf.MoveTowards(vision,witch?1:0,raw*5);
             if(vignette){vignette.color.Override(Color.Lerp(Palette.MoonShadow,Palette.SpiritCyan,vision*.7f));vignette.intensity.Override(.22f+.13f*vision);}
         }
+        public void ClearField() => sigil.enabled=false;
         public void Tick(float dt)
         {
             if(!sigil.enabled)return;

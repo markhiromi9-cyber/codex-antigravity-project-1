@@ -57,7 +57,7 @@ namespace CrimsonKagura
                 if(b.Broken>0||b.Transition>0){Interrupt(e,.65f);continue;}
                 if(dt<=0)continue;
                 var delta=Hero.position-e.transform.position;delta.y=0;float distance=delta.magnitude;
-                if(distance>.1f)e.transform.rotation=Quaternion.RotateTowards(e.transform.rotation,Quaternion.LookRotation(delta),dt*260);
+                if(distance>.1f && (!t.Casting || t.Delay>.2f))e.transform.rotation=Quaternion.RotateTowards(e.transform.rotation,Quaternion.LookRotation(delta),dt*260);
                 t.Delay-=dt;
                 if(t.Casting)
                 {
@@ -100,13 +100,19 @@ namespace CrimsonKagura
         {
             Pattern p=t.Pattern;
             if(p==Pattern.Volley||p==Pattern.Fire)Shoot(e,null,e.transform.position+Vector3.up*1.3f,
-                Quaternion.Euler(0,p==Pattern.Volley?(t.Remaining-3)*9:0,0)*e.transform.forward, p==Pattern.Fire?28:12,0,.04f);
+                Quaternion.Euler(0,p==Pattern.Volley?(t.Remaining-3)*9:0,0)*e.transform.forward, p==Pattern.Fire?10:12,0,.04f);
             else
             {
                 float reach=p==Pattern.Quake?7.5f:p==Pattern.Slam?4.5f:p==Pattern.Thrust||p==Pattern.Draw?5:3.6f;
+                float arc = p==Pattern.Quake || p==Pattern.Slam ? 360 : p==Pattern.Thrust ? 70 : p==Pattern.Draw ? 115 : 140;
+                Vector3 origin=e.transform.position;
+                bool contact=CombatSimulation.InArc(e.transform.forward,Hero.position-origin,reach,arc);
+                bool justEscaped=Sim.Action==Move.Dodge && Sim.Age<=.18f &&
+                    CombatSimulation.InArc(e.transform.forward,dodgeOrigin-origin,reach,arc);
                 if(p==Pattern.Thrust||p==Pattern.Draw)Shift(e,e.transform.forward*Mathf.Clamp(distance-1,0,4));
                 if(Dangerous(p))vfx.Burst(e.transform.position,Palette.DangerCrimson,60);
-                if(distance<=reach) Receive(e,Dangerous(p)?24:13,Dangerous(p),false);
+                e.Swing();
+                if(contact || justEscaped) Receive(e,Dangerous(p)?24:13,Dangerous(p),false);
             }
             if(!t.Casting)return;
             if(--t.Remaining==0){Interrupt(e,e.Brain.Enraged?.65f:1.2f);return;}
@@ -174,7 +180,7 @@ namespace CrimsonKagura
                         bool bat=Sim.Action==Move.Light&&Sim.Active;
                         if((bat||Receive(s.Source,s.Damage,false,true)==Defense.Mirror)&&s.Source)
                         {
-                            s.Hostile=false;s.Seal=false;s.Target=s.Source;s.Direction=-s.Direction;s.Damage=EnemyBrain.Reflect(s.Damage);
+                            s.Hostile=false;s.Seal=false;s.Target=s.Source;s.Direction=-s.Direction;s.Damage=EnemyBrain.Reflect(s.Source.Brain.Kind==Yokai.Wisp?28:s.Damage);
                             s.Visual.GetComponent<Renderer>().sharedMaterial=Toon(Palette.KaguraGold,2);continue;
                         }
                     }

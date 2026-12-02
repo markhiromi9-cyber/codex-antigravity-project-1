@@ -44,6 +44,16 @@ namespace CrimsonKagura
                 Part(env,"Seal "+(i+1),PrimitiveType.Cylinder,stone+Vector3.up,new Vector3(2,1,2),Palette.MiasmaViolet,.45f,true);
                 Lantern(env,stone.x+3,stone.z);
             }
+            // The flanks of the square court meet the round altar via these stone terraces.
+            Block(env,"Approach terrace",0,-.41f,95,48,.8f,8,Palette.ShrineStone,true);
+            Block(env,"Upper terrace",0,-.42f,101,42,.8f,6,Palette.ShrineStone,true);
+            for(int side=-1;side<=1;side+=2){
+                Block(env,"Court parapet",side*23.7f,.55f,95,.55f,1.1f,8,Palette.SacredTimber,true);
+                Block(env,"Outer balustrade",side*20.7f,.55f,101,.6f,1.1f,6,Palette.SacredTimber,true);
+                Block(env,"Corner rail",side*22.5f,.55f,98.8f,3.1f,1.1f,.5f,Palette.SacredTimber,true);
+                Block(env,"Altar rail",side*20.2f,.55f,104,1.8f,1.1f,.5f,Palette.SacredTimber,true);
+                Lantern(env,side*14,101);Lantern(env,side*17,115);Lantern(env,side*10,126);
+            }
             Block(env,"Purification basin",-17,.8f,72,4,1.6f,2,Palette.SacredTimber,true);
             Block(env,"Water",-17,1.63f,72,3.6f,.08f,1.6f,Palette.SpiritCyan);
             Block(env,"Prayer rack",18,2,74,5,.3f,.4f,Palette.SacredTimber);

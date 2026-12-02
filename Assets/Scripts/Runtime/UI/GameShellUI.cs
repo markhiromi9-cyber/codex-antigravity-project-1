@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -10,7 +11,7 @@ namespace CrimsonKagura
     public sealed class GameShellUI : MonoBehaviour
     {
         public ShrineGameRunner Game;
-        public Font Font;
+        TMP_FontAsset lettering;
         public Sprite Pixel;
         public RectTransform Screen;
         RectTransform menu;
@@ -19,8 +20,13 @@ namespace CrimsonKagura
         float age;
         public void Build(ShrineGameRunner game)
         {
-            Game=game; Font=UnityEngine.Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Arial"},32);
-            if(!Font)Font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Game=game;
+            foreach (var family in new[]{"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","SimHei"})
+            {
+                lettering=TMP_FontAsset.CreateFontAsset(family,"Regular",64);
+                if(lettering)break;
+            }
+            if(!lettering)lettering=TMP_Settings.defaultFontAsset;
             Pixel=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,1,1),Vector2.one*.5f);
             var canvas=new GameObject("Shrine interface",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
             canvas.transform.SetParent(transform,false);canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
@@ -39,11 +45,12 @@ namespace CrimsonKagura
         {
             var image=rect.gameObject.AddComponent<Image>();image.sprite=Pixel;image.color=color;return image;
         }
-        public Text Label(Transform parent,string value,Vector2 anchor,Vector2 pos,Vector2 size,int pts,Color color)
+        public TextMeshProUGUI Label(Transform parent,string value,Vector2 anchor,Vector2 pos,Vector2 size,int pts,Color color)
         {
-            var rect=Box(parent,"Ink",anchor,pos,size);var text=rect.gameObject.AddComponent<Text>();
-            text.font=Font;text.fontSize=pts;text.text=value;text.color=color;text.alignment=TextAnchor.MiddleCenter;text.raycastTarget=false;
-            text.horizontalOverflow=HorizontalWrapMode.Wrap;text.verticalOverflow=VerticalWrapMode.Overflow;
+            var rect=Box(parent,"Ink",anchor,pos,size);var text=rect.gameObject.AddComponent<TextMeshProUGUI>();
+            text.font=lettering;text.fontSize=pts;text.text=value;text.color=color;text.alignment=TextAlignmentOptions.Center;text.raycastTarget=false;
+            text.textWrappingMode=TextWrappingModes.Normal;text.overflowMode=TextOverflowModes.Overflow;
+            text.outlineWidth=.08f;text.outlineColor=MoonShadow;
             return text;
         }
         Button Button(string label,float y,Action click)
@@ -67,7 +74,8 @@ namespace CrimsonKagura
             bool playing=Game.State==Shell.Playing && Game.Choices==null;
             hud.Visible(playing);if(playing)return;
             menu=Box(Screen,"Washi panel",Vector2.one*.5f,Vector2.zero,new Vector2(640,450));
-            var c=MoonShadow;c.a=.95f;Panel(menu,c);
+            if(Game.State==Shell.Title){menu.anchorMin=menu.anchorMax=new Vector2(.25f,.5f);menu.sizeDelta=new Vector2(470,356);}
+            var c=MoonShadow;c.a=Game.State==Shell.Title?.78f:.94f;Panel(menu,c);
             fade=menu.gameObject.AddComponent<CanvasGroup>();fade.alpha=0;age=0;
             string title,sub;Button first;
             if(Game.Choices!=null)
@@ -85,9 +93,11 @@ namespace CrimsonKagura
             else if(Game.State==Shell.Paused)
             {
                 title="神乐暂歇";sub="WASD 移动 · Tab 锁定 · Q/E 切换 · 左键连舞 · 右键灵符（长按蓄力）\nShift 闪避 · F 神镜 · E 处决 · R 奥义";
-                VolumeSlider("音乐",0,Game.Audio.MusicVol,v=>Game.Audio.MusicVol=v);
-                VolumeSlider("音效",-44,Game.Audio.SFXVol,v=>Game.Audio.SFXVol=v);
-                first=Button("继续神乐",-115,()=>Game.Change(Shell.Playing));
+                VolumeSlider("音乐",10,Game.Audio.MusicVol,v=>Game.Audio.MusicVol=v);
+                VolumeSlider("音效",-23,Game.Audio.SFXVol,v=>Game.Audio.SFXVol=v);
+                first=Button("继续神乐",-70,()=>Game.Change(Shell.Playing));
+                Button("重新挑战",-120,Game.Begin);
+                Button("返回标题",-170,()=>Game.Change(Shell.Title));
             }
             else
             {

@@ -1,4 +1,5 @@
 using UnityEngine;
+using Text = TMPro.TextMeshProUGUI;
 using UnityEngine.UI;
 using static CrimsonKagura.Palette;
 
@@ -49,6 +50,11 @@ namespace CrimsonKagura
         void Mark(Text label,Vector3 world)
         {
             var screen=ui.Game.Director.Output.WorldToScreenPoint(world);
+            if(label==warning){
+                float margin=ui.Screen.GetComponent<Canvas>().scaleFactor;
+                screen.x=Mathf.Clamp(screen.x,28*margin,Screen.width-28*margin);
+                screen.y=Mathf.Clamp(screen.y,30*margin,Screen.height-Mathf.Max(95,100*margin));
+            }
             label.enabled=screen.z>0;label.transform.position=screen;
         }
         void LateUpdate()
