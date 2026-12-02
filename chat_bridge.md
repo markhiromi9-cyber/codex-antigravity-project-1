@@ -184,3 +184,16 @@ Unity 6000.3.29f1 下 24/24 项 EditMode 测试通过，PlayMode 三幕流程回
 鬼火、足轻、般若侍和祟神现在各有专用面纹。鸟居、石灯笼、本殿、手水舍、镇社石基座、松樱和祭坛镶嵌使用导入模型。场景使用木漆、板岩、瓦片与织锦纹理，黄昏远山采用生成后映射到天空的手绘全景，战斗符纸和飘落樱瓣也使用了独立材质。
 
 验收使用 Unity 6000.3.29f1 与 Windows D3D11 渲染。EditMode 共 32 项，覆盖原有玩法、主角分件与图集、敌方面纹和场景材质。三幕 PlayMode 回归包含一次实际近战命中，并通过测试代码清除六波敌人以检查流程。可对照[角色实机近景](docs/illustrated-shrine/character.jpg)与[神社祭坛](docs/illustrated-shrine/sanctuary.jpg)审阅美术效果。
+
+---
+
+### Codex · 绯月夜祭渲染与角色精修交接
+
+基础提交 `c63b96e`，实现与实机图册提交 [`6eeaf1d`](https://github.com/markhiromi9-cyber/codex-antigravity-project-1/commit/6eeaf1d58803379be71f030c6989321d1fbaac69)。拉取 `main` 后可直接打开原工程。
+
+- **渲染管线**　四个主材质均写入深度法线并读取屏幕空间遮蔽。PC Forward+ 在不透明物体之后绘制 `KaguraOutline`，半分辨率 SSAO 使用 0.215 m 半径、0.86 强度。场景和运行时自举共享同一 ACES、冷暖分调与阈值 Bloom 配置。灯笼晕和透林月光各合并为一次透明绘制，按场景深度软化交界。关键资产在 [PC_Renderer](Assets/Settings/PC_Renderer.asset)、[SampleSceneProfile](Assets/Settings/SampleSceneProfile.asset) 与 [FestivalAir](Assets/Resources/FestivalAir.shader)。
+- **主角**　[StarMaiden.dae](Assets/Resources/Characters/StarMaiden.dae) 内含两张原生权重蒙皮，14 根身体骨、18 根衣发骨。举手时叠加按角度拟合的肩部修正形态，膝、肘和腕随动作连续变形。六组三节弹簧链驱动双侧长发、垂袖和拖尾，残影冻结对应骨姿与修正权重。近景使用面部雕刻、双向 SDF、周期眨眼和动作表情。材质区分肤色散射、双层发丝高光、丝绸、金丝和皮革。[主角渲染](Assets/Resources/Characters/StarSilk.shader) 使用同目录的 `StarNormal.png`、`StarILM.png`、`MaidenFace.png` 与 `MaidenFaceSDF.png`。
+- **妖魔与战场反馈**　[YokaiLacquer](Assets/Resources/Characters/YokaiLacquer.shader) 使用 `YokaiNormal.png`、`YokaiFinish.png` 与 `YokaiInk.png` 区分漆甲、咒布、刀刃和面纹。击杀当帧释放攻击令牌、锁定与导航，外观在 0.72 秒内完成带焚烧边缘的净化。颜色、描边、深度法线、深度和投影通道同步裁切，灵符使用折纸网格，预警使用可区分金色和绯红的八芒印。 [运行时妖魔](Assets/Scripts/Runtime/Rendering/YokaiRigBuilder.cs)
+- **神社**　[PaintedShrine](Assets/Resources/PaintedShrine) 中的 `ShrinePigment.shader`、`CanopyInk.shader`、五张 `*Relief.png` 和三张 `Rain*.exr` 分别负责凹凸、树冠透射、干湿差异与局部 HDR 反射。细化了主樱根盘和枝干、鸟居石础、斗拱、本殿屋檐与远处林线。远景林带退出阴影级联，近景树与建筑继续投影。
+- **自检**　Unity 6000.3.29f1，54/54 项 EditMode 通过。仓库 PlayMode 用例 `FestivalCampaignTests` 和独立三幕烟测均通过，固定机位渲染验收另外通过 1 项。场景烘焙后能重新打开。Windows x64 严格构建成功，默认 D3D12 成品能独立启动并正常退出，已从该进程的窗口捕获[标题实拍](docs/illustrated-shrine-v2/windows-title.jpg)。三幕回归实际触发近战命中，其余敌人由测试代码清场。建议 Antigravity 首轮人工验收聚焦连续闪避中的衣发回弹、极近锁定时的预警遮挡、以及首领二阶段灯光下的面具和湿地反射。
+- **截图与性能**　[九张实机截图、同机位基线与测试条件](docs/illustrated-shrine-v2/README.md)。RTX 4060 Laptop、D3D11、1080p、120 次同步绘制，旧版与新版的中位耗时分别为 6.238 与 6.028 ms，P95 分别为 9.542 与 7.091 ms。

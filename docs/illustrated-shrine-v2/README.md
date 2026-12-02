@@ -2,6 +2,8 @@
 
 以下画面由 Unity 6000.3.29f1 的 Windows D3D11 PlayMode 渲染，尺寸均为 2400 × 1440。前后对照使用相同机位、镜头和角色位置。除带 HUD 的战斗帧外，镜头在运行中的场景里固定取景，角色使用游戏内的动作、材质与特效。
 
+另附[独立 Windows x64 试玩版标题画面](windows-title.jpg)，由 Windows 合成器直接从游戏进程的 D3D12 窗口截取。
+
 | 机位 | c63b96e | 精修版 |
 | --- | --- | --- |
 | 猫耳巫女侧光半身 | [![原版角色](before-portrait.jpg)](before-portrait.jpg) | [![精修角色](01-portrait.jpg)](01-portrait.jpg) |
